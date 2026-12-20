@@ -1,0 +1,16 @@
+Fidel-nvfp4-kernels
+Copyright 2026 4E-AI
+
+Extracted and arranged from the Fidel2.0 NVFP4 implementation.
+See source_provenance.json for the selected source files, content hashes,
+and standalone packaging changes. CUDA sources and headers retain their
+original bytes. Python numerical functions retain their original algorithms.
+
+External dependencies are not vendored or relicensed by this repository:
+- PyTorch: BSD-style license; https://github.com/pytorch/pytorch
+- NVIDIA CUTLASS: BSD-3-Clause; https://github.com/NVIDIA/cutlass
+- TileLang (optional): MIT; https://github.com/tile-ai/tilelang
+- CUDA Toolkit: NVIDIA's applicable toolkit license.
+
+NVIDIA, CUDA, and related names belong to their respective owners.
+This project is independent of NVIDIA and the dependency maintainers.

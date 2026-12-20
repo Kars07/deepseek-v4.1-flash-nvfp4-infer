@@ -1,0 +1,255 @@
+{
+  "source_project": "Fidel2.0",
+  "files": [
+    {
+      "source": "nvfp4_recipe/checkpoint_nvfp4_bridge.cu",
+      "source_sha256": "50f61be4a2e2d50411cfcb3794529b6b46238636d67ebf9e4149bc0fc6309e1c",
+      "destination": "src/fidel_nvfp4/csrc/cuda/checkpoint_nvfp4_bridge.cu",
+      "destination_sha256": "50f61be4a2e2d50411cfcb3794529b6b46238636d67ebf9e4149bc0fc6309e1c",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/cutlass_nvfp4_gemm.cu",
+      "source_sha256": "c6a48cc17f635d525606cdada004121d8968581ed06c05ed89d995bc185954ce",
+      "destination": "src/fidel_nvfp4/csrc/cuda/cutlass_nvfp4_gemm.cu",
+      "destination_sha256": "c6a48cc17f635d525606cdada004121d8968581ed06c05ed89d995bc185954ce",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/cutlass_operand_layout.cu",
+      "source_sha256": "d8702705231225e04bc180b1bda536e6114913babb11fe22f90ad3d5ea1a3320",
+      "destination": "src/fidel_nvfp4/csrc/cuda/cutlass_operand_layout.cu",
+      "destination_sha256": "d8702705231225e04bc180b1bda536e6114913babb11fe22f90ad3d5ea1a3320",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/division_free_tile_raster.cuh",
+      "source_sha256": "d6687e6ee3d21b77a1298d8c28acca581bfac602f5bff7d603bfd576791b5e49",
+      "destination": "src/fidel_nvfp4/csrc/include/division_free_tile_raster.cuh",
+      "destination_sha256": "d6687e6ee3d21b77a1298d8c28acca581bfac602f5bff7d603bfd576791b5e49",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/fp4_swizzled_smem.cuh",
+      "source_sha256": "8a38a5da9d020602cdd63239fbaca4e4e427e54be6e07faaa6d705dfda676109",
+      "destination": "src/fidel_nvfp4/csrc/include/fp4_swizzled_smem.cuh",
+      "destination_sha256": "8a38a5da9d020602cdd63239fbaca4e4e427e54be6e07faaa6d705dfda676109",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/fused_backward_requant_gemm.cu",
+      "source_sha256": "aad07ac7cc10339d20cba004666b7d59c1c3dda6b70500f284ce9b8b2b6f59b8",
+      "destination": "src/fidel_nvfp4/csrc/cuda/fused_backward_requant_gemm.cu",
+      "destination_sha256": "aad07ac7cc10339d20cba004666b7d59c1c3dda6b70500f284ce9b8b2b6f59b8",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/fused_forward_quant_gemm.cu",
+      "source_sha256": "4d55de4dd27f94f0cf49389904a552903c60918165b127cf57b834d63d1efee0",
+      "destination": "src/fidel_nvfp4/csrc/cuda/fused_forward_quant_gemm.cu",
+      "destination_sha256": "4d55de4dd27f94f0cf49389904a552903c60918165b127cf57b834d63d1efee0",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/fused_rht_eden.cu",
+      "source_sha256": "09dcd1b38bd2174098198a8ca0d5a87ff740215e8006ae53bf37a16b2d4f5809",
+      "destination": "src/fidel_nvfp4/csrc/cuda/fused_rht_eden.cu",
+      "destination_sha256": "09dcd1b38bd2174098198a8ca0d5a87ff740215e8006ae53bf37a16b2d4f5809",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/h8_h16_mma.cuh",
+      "source_sha256": "c0141c692d05ce4e1a400d40668cedb05a8606143c604ec6095ee2e7becd4a0b",
+      "destination": "src/fidel_nvfp4/csrc/include/h8_h16_mma.cuh",
+      "destination_sha256": "c0141c692d05ce4e1a400d40668cedb05a8606143c604ec6095ee2e7becd4a0b",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/nvfp4_group_quant.cuh",
+      "source_sha256": "cd48b58717670353b60896eaa2f0bedda191d9d0f7d71d72329d182a22f898b8",
+      "destination": "src/fidel_nvfp4/csrc/include/nvfp4_group_quant.cuh",
+      "destination_sha256": "cd48b58717670353b60896eaa2f0bedda191d9d0f7d71d72329d182a22f898b8",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/nvfp4_group_shared_producer.cuh",
+      "source_sha256": "d0ba012a17d6c95c8759aaa8099923f1cf79ec53f9248462a0caf3422a2e24af",
+      "destination": "src/fidel_nvfp4/csrc/include/nvfp4_group_shared_producer.cuh",
+      "destination_sha256": "d0ba012a17d6c95c8759aaa8099923f1cf79ec53f9248462a0caf3422a2e24af",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/nvfp4_math.cuh",
+      "source_sha256": "935013bd0660300f21a423d5b1bf614afe092cfab15e5db36fe58537f2224de2",
+      "destination": "src/fidel_nvfp4/csrc/include/nvfp4_math.cuh",
+      "destination_sha256": "935013bd0660300f21a423d5b1bf614afe092cfab15e5db36fe58537f2224de2",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/nvfp4_quant_gemm.cu",
+      "source_sha256": "8b0f431fe1c899dc5c03d7048f2e019ab24736358206e320dd952527a34448f1",
+      "destination": "src/fidel_nvfp4/csrc/cuda/nvfp4_quant_gemm.cu",
+      "destination_sha256": "8b0f431fe1c899dc5c03d7048f2e019ab24736358206e320dd952527a34448f1",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/nvfp4_tile_producer.cuh",
+      "source_sha256": "dea02e37a182b7a289575c500531e7e7b56967d820a81523797efadc16b96686",
+      "destination": "src/fidel_nvfp4/csrc/include/nvfp4_tile_producer.cuh",
+      "destination_sha256": "dea02e37a182b7a289575c500531e7e7b56967d820a81523797efadc16b96686",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/rht_requant_tile_producer.cuh",
+      "source_sha256": "9d84d2f5417296f694c211829d10209cca31c6cab7d5bfdf616a072b22e72853",
+      "destination": "src/fidel_nvfp4/csrc/include/rht_requant_tile_producer.cuh",
+      "destination_sha256": "9d84d2f5417296f694c211829d10209cca31c6cab7d5bfdf616a072b22e72853",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/tma_requant.cuh",
+      "source_sha256": "445283c8a0288a1c830d0a9bf199a841e9034976ce42db6ba8ca75a8748b0ab3",
+      "destination": "src/fidel_nvfp4/csrc/include/tma_requant.cuh",
+      "destination_sha256": "445283c8a0288a1c830d0a9bf199a841e9034976ce42db6ba8ca75a8748b0ab3",
+      "byte_identical": true
+    },
+    {
+      "source": "nvfp4_recipe/nvfp4_training.py",
+      "source_sha256": "4c826efba941ab5d1278aa353c9b6570cf4823f3dd5003ba4faf5376577fde73",
+      "destination": "src/fidel_nvfp4/runtime.py",
+      "destination_sha256": "f74a85aefb75b08b82250e20161be9b2cab989a9d221abfdc2132bf7936b29c5",
+      "byte_identical": false
+    },
+    {
+      "source": "nvfp4_recipe/tensorcore_backward_requant_gemm.py",
+      "source_sha256": "f9fba3d0fe55876861f99f72a254825da9fe335deab9eb54f450e95d90050eb1",
+      "destination": "src/fidel_nvfp4/backends/tensorcore_backward_requant_gemm.py",
+      "destination_sha256": "9e1470bec29aa5d4e05e272ca03be87187596814e4c556b4574d43a6db1b2fb6",
+      "byte_identical": false
+    },
+    {
+      "source": "nvfp4_recipe/tensorcore_forward_grouped_gemm.py",
+      "source_sha256": "51deee5c3fcee0e76ede2211454f52bf5b31beece767ffc155af45d7f20cbaf8",
+      "destination": "src/fidel_nvfp4/backends/tensorcore_forward_grouped_gemm.py",
+      "destination_sha256": "ea33cb6bba729912d097cbec32258bb852c77974de279b91b160338b632a0d27",
+      "byte_identical": false
+    },
+    {
+      "source": "nvfp4_recipe/tensorcore_forward_quant_gemm.py",
+      "source_sha256": "46e9d6b01572faa4678259d11e072c05e7b7fda4189b78080020ef9a4e62bd0b",
+      "destination": "src/fidel_nvfp4/backends/tensorcore_forward_quant_gemm.py",
+      "destination_sha256": "fc26c7dfd3f9cd351e4c14764ab169096eac3ecb2a32974f6a8a3d18ef4fd03b",
+      "byte_identical": false
+    },
+    {
+      "source": "nvfp4_recipe/tensorcore_packed_gemm.py",
+      "source_sha256": "e5b0d3c3833de654579ec8d1406e76c59fa21dc1d160ae906d7a32a07ace6b9d",
+      "destination": "src/fidel_nvfp4/backends/tensorcore_packed_gemm.py",
+      "destination_sha256": "d2369644aceec34a3c11548dcd3e770bc56b42f7d9aaaaaf4ae78ab56dac6ea0",
+      "byte_identical": false
+    },
+    {
+      "source": "nvfp4_recipe/sm100_nvfp4_codegen.py",
+      "source_sha256": "b8cafcc6865caa9f9ea9395caab34b79e5a5fa51e532db24e7e880caa1fa1e2d",
+      "destination": "src/fidel_nvfp4/backends/sm100_nvfp4_codegen.py",
+      "destination_sha256": "1d9eb9fdf34ff9b5fd3599bb4bf98609cd507fd20d423a605f8ca02472dc9c8e",
+      "byte_identical": false
+    },
+    {
+      "source": "quantized_projection_reference.py",
+      "source_sha256": "21b6e80a28355666cf5288173b7a1e85586d5269b6ef676f3fcd3bd54cbfc252",
+      "destination": "src/fidel_nvfp4/reference.py",
+      "destination_sha256": "19b6e662d4d992a8bc663b2f8a77d36bbd8f4c4b1a9fd00f8eca8cc8a36a27d9",
+      "byte_identical": false
+    },
+    {
+      "source": "test_quantized_projection_reference.py",
+      "source_sha256": "ec812b91cf917b5c8883d8a12fc77ebd50db4036b591f06542c71926a579c958",
+      "destination": "tests/cpu/test_reference.py",
+      "destination_sha256": "b64cba8c6a05fa4c1aab28fc6d231b55dfb42ea57aa067e1e1d25f48203655ac",
+      "byte_identical": false
+    },
+    {
+      "source": "test_cutlass_operand_layout.py",
+      "source_sha256": "0d1fd3eaf76574057b07a5d4187cf4122886124441411ac6bd8906d745f1041e",
+      "destination": "tests/cpu/test_operand_layout.py",
+      "destination_sha256": "4b5bc01b033baf1cd18418d1e6648ce130c235ba82d085f5d329a88e291c7ba4",
+      "byte_identical": false
+    },
+    {
+      "source": "test_quantized_projection_cuda.py",
+      "source_sha256": "d96803b942c48cbaa77504ae80a18bb1c8a4eb9a786a698eba4e4c3a9250c6be",
+      "destination": "tests/gpu/test_projection_parity.py",
+      "destination_sha256": "4d95d2e11e1717181c47d28f618fcefbae3584724be258360f761e9010866b27",
+      "byte_identical": false
+    },
+    {
+      "source": "nvfp4_recipe/test_nvfp4_training.py",
+      "source_sha256": "75559d5448941869a1f84bbfa467fd2a952b0f3eee8546a095da4e6caef0d39f",
+      "destination": "tests/gpu/test_recipe.py",
+      "destination_sha256": "86a56a78dc2995d18fc3abdc1db2807650e40e831fbdcb8e20eeed49d22c60e9",
+      "byte_identical": false
+    },
+    {
+      "source": "reports/fidel2_0_release_v1_local/reference_LICENSE",
+      "source_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "destination": "LICENSE",
+      "destination_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "byte_identical": true
+    }
+  ],
+  "unchanged_runtime_function_and_class_asts": [
+    "set_causal_runtime",
+    "causal_runtime",
+    "set_rounding_epoch",
+    "rounding_epoch",
+    "_call_seed",
+    "stable_native_linear",
+    "set_native_operand_layout",
+    "set_forward_blend",
+    "forward_blend",
+    "set_fused_dispatch",
+    "set_tensorcore_dispatch",
+    "blend_reference",
+    "_CheckpointBridgeLinear",
+    "checkpoint_bridge_linear",
+    "blended_native_linear",
+    "Packed",
+    "_require_matrix",
+    "quantize",
+    "fused_forward_quant_gemm",
+    "gemm_scalar",
+    "_blocked_scales",
+    "_pad_native",
+    "_pad_cutlass",
+    "gemm_cutlass",
+    "gemm_cublas",
+    "gemm",
+    "rht",
+    "rht_eden_dense",
+    "requantize_transpose",
+    "fused_backward_requant_gemm",
+    "_rotated_pair",
+    "_RecipeLinearFunction",
+    "_FusedLinearFunction",
+    "linear",
+    "_BlockwiseCrossEntropy",
+    "blockwise_cross_entropy",
+    "RecipeLinear",
+    "install_recipe_linears"
+  ],
+  "adaptations": [
+    "Relocatable package imports and bundled CUDA/header paths",
+    "Lazy standalone JIT build helper with configurable CUTLASS_PATH",
+    "Distinct extension cache names",
+    "Explicit opt-in and repeat-process idempotence for optional TileLang patch",
+    "Standalone pytest imports and hardware guards"
+  ],
+  "excluded": [
+    "Model weights and full-model architecture",
+    "Datasets",
+    "Training orchestration",
+    "Modal launchers and operational receipts",
+    "Obsolete root-level CUDA prototypes"
+  ]
+}

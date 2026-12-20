@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fidel-nvfp4-kernels"
+version = "0.1.0"
+description = "Packed NVFP4 quantization, block-scaled GEMM, and autograd kernels for NVIDIA Blackwell"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "4E-AI"}]
+dependencies = ["torch>=2.7"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "numpy>=1.24"]
+cuda = ["ninja>=1.11"]
+
+[project.urls]
+Repository = "https://github.com/4E-AI/Fidel-nvfp4-kernels"
+Issues = "https://github.com/4E-AI/Fidel-nvfp4-kernels/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fidel_nvfp4 = ["csrc/cuda/*.cu", "csrc/include/*.cuh"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+markers = [
+    "gpu: requires a local NVIDIA SM100 GPU, CUDA compiler, and CUTLASS",
+    "experimental: optional TileLang TCGEN05 compatibility backend",
+]

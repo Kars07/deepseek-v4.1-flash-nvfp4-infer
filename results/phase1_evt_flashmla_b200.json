@@ -1,0 +1,366 @@
+{
+  "device": "NVIDIA B200",
+  "linear_evt": [
+    {
+      "label": "blog_2048",
+      "shape": "(2048, 2048) -> 8192",
+      "bf16_ms": 0.0562,
+      "v2_postop_ms": 0.0429,
+      "evt_ms": 0.0351,
+      "evt_tflops": 1959.4,
+      "evt_vs_bf16": 1.6,
+      "evt_vs_v2": 1.22,
+      "max_abs_diff_vs_v2": 1.0,
+      "rel_l2_vs_bf16": 0.12896
+    },
+    {
+      "label": "dsv41_moe_up_m2048",
+      "shape": "(2048, 5120) -> 2304",
+      "bf16_ms": 0.038,
+      "v2_postop_ms": 0.0352,
+      "evt_ms": 0.031,
+      "evt_tflops": 1559.1,
+      "evt_vs_bf16": 1.23,
+      "evt_vs_v2": 1.14,
+      "max_abs_diff_vs_v2": 2.0,
+      "rel_l2_vs_bf16": 0.12889
+    },
+    {
+      "label": "dsv41_moe_up_m4096",
+      "shape": "(4096, 5120) -> 2304",
+      "bf16_ms": 0.0625,
+      "v2_postop_ms": 0.0532,
+      "evt_ms": 0.0473,
+      "evt_tflops": 2043.2,
+      "evt_vs_bf16": 1.32,
+      "evt_vs_v2": 1.13,
+      "max_abs_diff_vs_v2": 2.0,
+      "rel_l2_vs_bf16": 0.12889
+    },
+    {
+      "label": "dsv41_moe_down_m2048",
+      "shape": "(2048, 2304) -> 5120",
+      "bf16_ms": 0.0434,
+      "v2_postop_ms": 0.0369,
+      "evt_ms": 0.0315,
+      "evt_tflops": 1536.1,
+      "evt_vs_bf16": 1.38,
+      "evt_vs_v2": 1.17,
+      "max_abs_diff_vs_v2": 1.0,
+      "rel_l2_vs_bf16": 0.129
+    },
+    {
+      "label": "dsv41_moe_down_m4096",
+      "shape": "(4096, 2304) -> 5120",
+      "bf16_ms": 0.0663,
+      "v2_postop_ms": 0.0544,
+      "evt_ms": 0.0455,
+      "evt_tflops": 2123.7,
+      "evt_vs_bf16": 1.46,
+      "evt_vs_v2": 1.2,
+      "max_abs_diff_vs_v2": 2.0,
+      "rel_l2_vs_bf16": 0.12893
+    }
+  ],
+  "mla_scores_evt": [
+    {
+      "label": "decode_bs16_ctx8k",
+      "M_q": 1024,
+      "S_kv": 8192,
+      "bf16_ms": 0.0393,
+      "v2_postop_ms": 0.0382,
+      "evt_ms": 0.036,
+      "evt_tflops": 268.4,
+      "evt_vs_bf16": 1.09,
+      "evt_vs_v2": 1.06,
+      "evt_peak_mb": 32.3,
+      "v2_peak_mb": 32.3,
+      "max_diff_evt_vs_v2": 0.125,
+      "logit_mae": 0.09668,
+      "logit_rmse": 0.12363,
+      "logit_max_abs": 0.90625,
+      "softmax_kl_mean": 0.00858,
+      "softmax_kl_max": 0.052448,
+      "top1_match_pct": 92.09
+    },
+    {
+      "label": "decode_bs64_ctx8k",
+      "M_q": 4096,
+      "S_kv": 8192,
+      "bf16_ms": 0.1107,
+      "v2_postop_ms": 0.0973,
+      "evt_ms": 0.0836,
+      "evt_tflops": 462.6,
+      "evt_vs_bf16": 1.33,
+      "evt_vs_v2": 1.17,
+      "evt_peak_mb": 129.2,
+      "v2_peak_mb": 129.1,
+      "max_diff_evt_vs_v2": 0.125,
+      "logit_mae": 0.09155,
+      "logit_rmse": 0.11689,
+      "logit_max_abs": 0.96875,
+      "softmax_kl_mean": 0.007851,
+      "softmax_kl_max": 0.04229,
+      "top1_match_pct": 91.14
+    },
+    {
+      "label": "decode_bs64_ctx32k",
+      "M_q": 4096,
+      "S_kv": 32768,
+      "bf16_ms": 0.367,
+      "v2_postop_ms": 0.2754,
+      "evt_ms": 0.2188,
+      "evt_tflops": 706.7,
+      "evt_vs_bf16": 1.68,
+      "evt_vs_v2": 1.26,
+      "evt_peak_mb": 513.2,
+      "v2_peak_mb": 513.1,
+      "max_diff_evt_vs_v2": 0.125,
+      "logit_mae": 0.09458,
+      "logit_rmse": 0.12082,
+      "logit_max_abs": 1.0625,
+      "softmax_kl_mean": 0.009009,
+      "softmax_kl_max": 0.042377,
+      "top1_match_pct": 89.23
+    },
+    {
+      "label": "prefill_128tok_ctx16k",
+      "M_q": 8192,
+      "S_kv": 16384,
+      "bf16_ms": 0.3665,
+      "v2_postop_ms": 0.2946,
+      "evt_ms": 0.2387,
+      "evt_tflops": 647.7,
+      "evt_vs_bf16": 1.54,
+      "evt_vs_v2": 1.23,
+      "evt_peak_mb": 514.3,
+      "v2_peak_mb": 514.3,
+      "max_diff_evt_vs_v2": 0.125,
+      "logit_mae": 0.09588,
+      "logit_rmse": 0.12258,
+      "logit_max_abs": 1.125,
+      "softmax_kl_mean": 0.008966,
+      "softmax_kl_max": 0.077563,
+      "top1_match_pct": 90.34
+    }
+  ],
+  "mla_full_attention": [
+    {
+      "label": "decode_bs16_ctx8k",
+      "M_q": 1024,
+      "S_kv": 8192,
+      "modes": [
+        {
+          "mode": "bf16_full_unfused",
+          "ms": 0.1079,
+          "speedup_vs_bf16": 1.0,
+          "tflops": 169.2,
+          "peak_alloc_mb": 80.0,
+          "out_rel_l2": 0.0,
+          "out_cosine": 1.0
+        },
+        {
+          "mode": "nvfp4_qk_evt_unfused",
+          "ms": 0.1217,
+          "speedup_vs_bf16": 0.89,
+          "tflops": 150.0,
+          "peak_alloc_mb": 80.0,
+          "out_rel_l2": 0.08198,
+          "out_cosine": 0.996659,
+          "out_mae": 0.02672,
+          "out_max_abs": 1.375
+        },
+        {
+          "mode": "flashmla_l2_tiled_evt",
+          "ms": 0.1689,
+          "speedup_vs_bf16": 0.64,
+          "tflops": 108.1,
+          "peak_alloc_mb": 16.3,
+          "out_rel_l2": 0.082,
+          "out_cosine": 0.996658,
+          "out_mae": 0.02673,
+          "out_max_abs": 1.375
+        },
+        {
+          "mode": "flashmla_splitk_sram_s16",
+          "ms": 17.4119,
+          "speedup_vs_bf16": 0.01,
+          "tflops": 1.0,
+          "peak_alloc_mb": 34.1,
+          "out_rel_l2": 0.07322,
+          "out_cosine": 0.99732,
+          "out_mae": 0.02478,
+          "out_max_abs": 1.42188
+        }
+      ]
+    },
+    {
+      "label": "decode_bs64_ctx8k",
+      "M_q": 4096,
+      "S_kv": 8192,
+      "modes": [
+        {
+          "mode": "bf16_full_unfused",
+          "ms": 0.3824,
+          "speedup_vs_bf16": 1.0,
+          "tflops": 190.9,
+          "peak_alloc_mb": 320.0,
+          "out_rel_l2": 0.0,
+          "out_cosine": 1.0
+        },
+        {
+          "mode": "nvfp4_qk_evt_unfused",
+          "ms": 0.3715,
+          "speedup_vs_bf16": 1.03,
+          "tflops": 196.5,
+          "peak_alloc_mb": 320.0,
+          "out_rel_l2": 0.07995,
+          "out_cosine": 0.996838,
+          "out_mae": 0.02615,
+          "out_max_abs": 1.625
+        },
+        {
+          "mode": "flashmla_l2_tiled_evt",
+          "ms": 0.2834,
+          "speedup_vs_bf16": 1.35,
+          "tflops": 257.6,
+          "peak_alloc_mb": 59.2,
+          "out_rel_l2": 0.07998,
+          "out_cosine": 0.996836,
+          "out_mae": 0.02616,
+          "out_max_abs": 1.625
+        },
+        {
+          "mode": "flashmla_splitk_sram_s8",
+          "ms": 68.9694,
+          "speedup_vs_bf16": 0.01,
+          "tflops": 1.1,
+          "peak_alloc_mb": 72.2,
+          "out_rel_l2": 0.07165,
+          "out_cosine": 0.997442,
+          "out_mae": 0.02438,
+          "out_max_abs": 1.40625
+        }
+      ]
+    },
+    {
+      "label": "decode_bs64_ctx32k",
+      "M_q": 4096,
+      "S_kv": 32768,
+      "modes": [
+        {
+          "mode": "bf16_full_unfused",
+          "ms": 1.1814,
+          "speedup_vs_bf16": 1.0,
+          "tflops": 247.2,
+          "peak_alloc_mb": 1280.0,
+          "out_rel_l2": 0.0,
+          "out_cosine": 1.0
+        },
+        {
+          "mode": "nvfp4_qk_evt_unfused",
+          "ms": 1.073,
+          "speedup_vs_bf16": 1.1,
+          "tflops": 272.2,
+          "peak_alloc_mb": 1280.0,
+          "out_rel_l2": 0.07092,
+          "out_cosine": 0.997533,
+          "out_mae": 0.0211,
+          "out_max_abs": 1.71875
+        },
+        {
+          "mode": "flashmla_l2_tiled_evt",
+          "ms": 0.9953,
+          "speedup_vs_bf16": 1.19,
+          "tflops": 293.4,
+          "peak_alloc_mb": 59.2,
+          "out_rel_l2": 0.07092,
+          "out_cosine": 0.997534,
+          "out_mae": 0.0211,
+          "out_max_abs": 1.71875
+        },
+        {
+          "mode": "flashmla_splitk_sram_s16",
+          "ms": 274.9512,
+          "speedup_vs_bf16": 0.0,
+          "tflops": 1.1,
+          "peak_alloc_mb": 136.5,
+          "out_rel_l2": 0.06228,
+          "out_cosine": 0.998076,
+          "out_mae": 0.01935,
+          "out_max_abs": 1.6875
+        }
+      ]
+    },
+    {
+      "label": "prefill_128tok_ctx16k",
+      "M_q": 8192,
+      "S_kv": 16384,
+      "modes": [
+        {
+          "mode": "bf16_full_unfused",
+          "ms": 1.1898,
+          "speedup_vs_bf16": 1.0,
+          "tflops": 245.5,
+          "peak_alloc_mb": 1280.0,
+          "out_rel_l2": 0.0,
+          "out_cosine": 1.0
+        },
+        {
+          "mode": "nvfp4_qk_evt_unfused",
+          "ms": 1.0993,
+          "speedup_vs_bf16": 1.08,
+          "tflops": 265.7,
+          "peak_alloc_mb": 1280.0,
+          "out_rel_l2": 0.07625,
+          "out_cosine": 0.997123,
+          "out_mae": 0.02342,
+          "out_max_abs": 1.75
+        },
+        {
+          "mode": "flashmla_l2_tiled_evt",
+          "ms": 0.8608,
+          "speedup_vs_bf16": 1.38,
+          "tflops": 339.3,
+          "peak_alloc_mb": 116.4,
+          "out_rel_l2": 0.07626,
+          "out_cosine": 0.997123,
+          "out_mae": 0.02343,
+          "out_max_abs": 1.75
+        },
+        {
+          "mode": "flashmla_splitk_sram_s8",
+          "ms": 275.1276,
+          "speedup_vs_bf16": 0.0,
+          "tflops": 1.1,
+          "peak_alloc_mb": 144.5,
+          "out_rel_l2": 0.06735,
+          "out_cosine": 0.997741,
+          "out_mae": 0.02161,
+          "out_max_abs": 1.3125
+        }
+      ]
+    }
+  ],
+  "prof_evt": "-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n_ZN7cutlass13device_kernelINS_4gemm6kernel13GemmUniv...         0.00%       0.000us         0.00%       0.000us       0.000us     720.227us        60.73%     720.227us     144.045us             5  \n                                               aten::mm         2.59%     141.404us        17.19%     937.079us     187.416us     243.663us        20.55%     243.663us      48.733us             5  \n               nvjet_tst_256x256_64x4_2x1_2cta_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us     243.663us        20.55%     243.663us      48.733us             5  \n(anonymous namespace)::rht_quantize_fast_bf16_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us     209.521us        17.67%     209.521us      41.904us             5  \n                                              aten::mul         0.90%      49.146us         1.23%      66.842us      13.368us      12.458us         1.05%      12.458us       2.492us             5  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      12.458us         1.05%      12.458us       2.492us             5  \n                                            aten::empty         1.40%      76.454us        63.84%       3.481ms     174.051us       0.000us         0.00%       0.000us       0.000us            20  \n                                       cudaLaunchKernel         1.91%     104.037us        14.79%     806.482us      53.765us       0.000us         0.00%       0.000us       0.000us            15  \n                                Activity Buffer Request        12.88%     702.445us        12.88%     702.445us     702.445us       0.000us         0.00%       0.000us       0.000us             1  \n                                          aten::numpy_T         0.12%       6.549us         0.72%      39.208us       7.842us       0.000us         0.00%       0.000us       0.000us             5  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \nSelf CPU time total: 5.452ms\nSelf CUDA time total: 1.186ms\n",
+  "prof_flash": "-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n(anonymous namespace)::online_softmax_rescale_bf16_k...         0.00%       0.000us         0.00%       0.000us       0.000us     845.742us        32.81%     845.742us      35.239us            24  \n                                               aten::mm         8.07%     268.702us        11.80%     393.215us       8.192us     596.089us        23.13%     596.089us      12.419us            48  \n_ZN7cutlass13device_kernelINS_4gemm6kernel13GemmUniv...         0.00%       0.000us         0.00%       0.000us       0.000us     459.181us        17.82%     459.181us      19.133us            24  \n               nvjet_tst_128x256_64x6_2x2_2cta_h_bz_NNT         0.00%       0.000us         0.00%       0.000us       0.000us     359.377us        13.94%     359.377us      14.974us            24  \n                                             aten::add_         1.57%      52.168us         3.51%     116.798us       4.867us     337.476us        13.09%     337.476us      14.062us            24  \nvoid at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us     337.476us        13.09%     337.476us      14.062us            24  \n               nvjet_tst_128x128_64x8_2x1_2cta_v_bz_TNT         0.00%       0.000us         0.00%       0.000us       0.000us     236.712us         9.18%     236.712us       9.863us            24  \n(anonymous namespace)::rht_quantize_fast_bf16_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us     126.314us         4.90%     126.314us      42.105us             3  \n(anonymous namespace)::dequant_bf16_kernel(unsigned ...         0.00%       0.000us         0.00%       0.000us       0.000us     106.652us         4.14%     106.652us       4.444us            24  \n                                   cudaDriverGetVersion         0.19%       6.346us         0.19%       6.346us       0.026us      75.020us         2.91%      75.020us       0.313us           240  \n(anonymous namespace)::irht_bf16_kernel(__nv_bfloat1...         0.00%       0.000us         0.00%       0.000us       0.000us      66.503us         2.58%      66.503us      22.168us             3  \n                                cudaGetDriverEntryPoint         0.83%      27.777us         0.83%      27.777us       0.116us      48.252us         1.87%      48.252us       0.201us           240  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \nSelf CPU time total: 3.331ms\nSelf CUDA time total: 2.577ms\n",
+  "nvml": {
+    "num_gpus": 1,
+    "num_samples": 4651,
+    "per_gpu": {
+      "gpu_0": {
+        "samples": 4651,
+        "gpu_util_mean_pct": 5.6,
+        "gpu_util_max_pct": 100.0,
+        "mem_ctrl_util_mean_pct": 0.1,
+        "mem_ctrl_util_max_pct": 51.0,
+        "hbm_peak_gib": 3.4,
+        "hbm_total_gib": 179.06,
+        "power_mean_w": 275.3,
+        "power_max_w": 683.5,
+        "sm_clock_mean_mhz": 1964.0,
+        "temp_max_c": 48.0
+      }
+    }
+  }
+}
