@@ -812,6 +812,88 @@ def fig08_shrunk_q_flashmla_diagram() -> Path:
     return out
 
 
+def fig09_vllm_maxopt_saturation(p2: dict, p2b: dict) -> Path:
+    """4x B200 vLLM Max-Opt (FLASHMLA_SPARSE_DSV41 + nvfp4_ds_mla) saturation sweep & 1:1 GRPO comparison."""
+    sweep = p2b["concurrency_sweep"]
+    fig, axes = plt.subplots(1, 2, figsize=(15.2, 5.4), dpi=220)
+
+    # Panel A: Concurrency sweep (32 -> 256) throughput & SM util
+    ax = axes[0]
+    labels = [f"Batch {s['concurrency']}" for s in sweep]
+    out_tps = [s["output_tok_per_s"] for s in sweep]
+    tot_tps = [s["total_tok_per_s"] for s in sweep]
+    sm_avg = [s["sm_util_avg_pct"] for s in sweep]
+
+    x = np.arange(len(labels))
+    w = 0.34
+    b1 = ax.bar(x - w / 2, out_tps, width=w, label="Decode Output tok/s", color=PALETTE["evt"])
+    b2 = ax.bar(x + w / 2, tot_tps, width=w, label="Total (Prompt+Gen) tok/s", color=PALETTE["deq"])
+
+    for bar in b1:
+        h = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width() / 2, h + 350, f"{h:,.0f}", ha="center", va="bottom",
+                fontsize=8.1, fontweight="bold", color=PALETTE["evt"])
+    for bar in b2:
+        h = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width() / 2, h + 350, f"{h:,.0f}", ha="center", va="bottom",
+                fontsize=8.0, color="#1b6b62", fontweight="bold")
+
+    ax_sm = ax.twinx()
+    ax_sm.spines["top"].set_visible(False)
+    ax_sm.grid(False)
+    ax_sm.plot(x, sm_avg, color=PALETTE["mismatch"], marker="o", lw=2.3, label="4-GPU Avg SM Util (%)")
+    ax_sm.set_ylabel("4× B200 Avg SM Utilization (%)", color="#b85d00")
+    ax_sm.set_ylim(0, 122)
+
+    ax.annotate("Triton JIT compile\nstall on unseen shapes", xy=(1.45, 4800), xytext=(1.45, 13800),
+                arrowprops=dict(arrowstyle="->", color=PALETTE["muted"], lw=1.2),
+                ha="center", fontsize=8.0, color="#495057",
+                bbox=dict(boxstyle="round,pad=0.28", fc="#f8f9fa", ec="#adb5bd"))
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_ylabel("Aggregate Throughput (tok/s)")
+    ax.set_ylim(0, 25500)
+    ax.set_title("A. Saturated Concurrency Sweep (nvfp4_ds_mla + FULL CUDA Graphs)")
+    l1, lb1 = ax.get_legend_handles_labels()
+    l2, lb2 = ax_sm.get_legend_handles_labels()
+    ax.legend(l1 + l2, lb1 + lb2, loc="upper left", fontsize=8.2)
+
+    # Panel B: 1:1 GRPO Comparison (Phase 2 FP8 FlashInfer vs Phase 2B NVFP4-KV FlashMLA)
+    ax2 = axes[1]
+    g2 = p2
+    g2b = p2b["grpo_suite"]
+    metrics = ["Mean Reward\n(×100)", "Pass@1\n(%)", "Pass@8\n(%)", "Fastest Step\nSpeed (10/s)"]
+    fp8_vals = [g2["overall_reward_mean"] * 100, g2["overall_pass_at_1"] * 100, 100.0, 10.0 / min(s["rollout_time_s"] for s in g2["steps"]) * 10]
+    nv4_vals = [g2b["overall_reward_mean"] * 100, g2b["overall_pass_at_1"] * 100, g2b["overall_pass_at_8"] * 100, 10.0 / min(s["rollout_time_s"] for s in g2b["steps"]) * 10]
+    fp8_txt = [f"{g2['overall_reward_mean']:.3f}", f"{g2['overall_pass_at_1']*100:.1f}%", "100%", f"{min(s['rollout_time_s'] for s in g2['steps']):.2f}s"]
+    nv4_txt = [f"{g2b['overall_reward_mean']:.3f}", f"{g2b['overall_pass_at_1']*100:.1f}%", "100%", f"{min(s['rollout_time_s'] for s in g2b['steps']):.2f}s"]
+
+    x2 = np.arange(len(metrics))
+    w2 = 0.34
+    bf = ax2.bar(x2 - w2 / 2, fp8_vals, width=w2, label="Phase 2: FLASHINFER_MLA (fp8 KV)", color=PALETTE["tensor"])
+    bn = ax2.bar(x2 + w2 / 2, nv4_vals, width=w2, label="Phase 2B: FLASHMLA (nvfp4_ds_mla KV)", color=PALETTE["hp_dark"])
+    for bar, txt in zip(bf, fp8_txt):
+        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.8, txt, ha="center", va="bottom", fontsize=8.3, fontweight="bold", color=PALETTE["tensor"])
+    for bar, txt in zip(bn, nv4_txt):
+        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.8, txt, ha="center", va="bottom", fontsize=8.3, fontweight="bold", color=PALETTE["hp_dark"])
+
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(["Mean Reward", "Pass@1 Exact", "Pass@8 (All 8)", "Fastest Step\n(higher = faster)"])
+    ax2.set_ylabel("Score (%) / Relative Speed")
+    ax2.set_ylim(0, 118)
+    ax2.set_title("B. 1:1 GRPO Comparison — FP8 KV vs. SM100 NVFP4-KV FlashMLA")
+    ax2.legend(loc="lower right", fontsize=8.4)
+
+    fig.suptitle("4× B200 vLLM v0.31.0 Most-Optimized Baseline — FLASHMLA_SPARSE_DSV41 + nvfp4_ds_mla (13.9k Decode / 21.8k Total tok/s)",
+                 fontsize=13.0, fontweight="bold", y=0.99)
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    out = FIG_DIR / "09_vllm_maxopt_saturation.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     setup_style()
     FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -819,6 +901,7 @@ def main() -> None:
     v2 = load_json("phase1_b200_v2_optimized.json")
     evt = load_json("phase1_evt_flashmla_b200.json")
     p2 = load_json("phase2_vllm_4xb200_fp8.json")
+    p2b = load_json("phase2b_vllm_maxopt_4xb200.json")
     p3 = load_json("phase3_rl_variants.json")
 
     outputs = [
@@ -830,6 +913,7 @@ def main() -> None:
         fig06_architecture_diagram(),
         fig07_backward_recipes_diagram(),
         fig08_shrunk_q_flashmla_diagram(),
+        fig09_vllm_maxopt_saturation(p2, p2b),
     ]
     for p in outputs:
         print(f"Generated: {p}", flush=True)

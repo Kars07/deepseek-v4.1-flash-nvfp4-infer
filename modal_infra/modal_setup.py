@@ -271,26 +271,42 @@ def run_phase1_evt_flashmla() -> dict:
     volumes={MODEL_MOUNT: model_volume},
 )
 def inspect_vllm_args() -> dict:
-    """Zero-GPU check of vLLM v0.31.0 LLM/EngineArgs kwargs & model dir before 4x B200 launch."""
+    """Zero-GPU check of vLLM v0.31.0 max-opt flags, FLASHMLA_SPARSE_DSV41, and checkpoint config."""
     import dataclasses
+    import json
+    from pathlib import Path as _P
     import vllm
     from vllm.engine.arg_utils import EngineArgs
 
     fields = {f.name: str(f.type) for f in dataclasses.fields(EngineArgs)}
     relevant = {
         k: v for k, v in fields.items()
-        if any(tok in k for tok in ("attention", "kv_cache", "tokenizer", "additional", "engram", "quant", "expert", "parallel", "moe"))
+        if any(tok in k for tok in (
+            "attention", "kv_cache", "block_size", "prefix", "compil",
+            "specul", "moe", "chunked", "async", "all2all", "quant", "expert", "parallel",
+        ))
     }
-    model_files = sorted(os.listdir(MODEL_DIR)) if os.path.isdir(MODEL_DIR) else []
-    from pathlib import Path as _P
-    engram_src = _P("/usr/local/lib/python3.12/dist-packages/vllm/models/deepseek_v41/common/engram.py").read_text()
-    lines = engram_src.splitlines()
-    snippet = "\n".join(f"{i+1}: {l}" for i, l in enumerate(lines[510:615], start=510))
-    has_mxfp4 = "mxfp4" in engram_src.lower() or "engram_embed_quant" in engram_src
+    cfg = json.loads((_P(MODEL_DIR) / "config.json").read_text()) if os.path.isdir(MODEL_DIR) else {}
+    mtp_keys = {k: v for k, v in cfg.items() if any(t in k.lower() for t in ("mtp", "nextn", "spec", "draft", "engram", "mla", "quant"))}
+
+    # Locate _resolve_dsv4_kv_cache_dtype or FLASHMLA_SPARSE_DSV41 rules
+    vllm_root = _P(vllm.__file__).parent
+    dsv4_hits = []
+    for p in vllm_root.rglob("*.py"):
+        try:
+            txt = p.read_text(errors="ignore")
+        except Exception:
+            continue
+        if "FLASHMLA_SPARSE_DSV41" in txt or "nvfp4_ds_mla" in txt:
+            rel = str(p.relative_to(vllm_root))
+            matched = [f"{i+1}: {l}" for i, l in enumerate(txt.splitlines()) if any(tok in l for tok in ("FLASHMLA_SPARSE_DSV41", "nvfp4_ds_mla", "block_size", "cudagraph", "indexer"))]
+            dsv4_hits.append({"file": rel, "lines": matched[:25]})
+
     return {
         "vllm_version": getattr(vllm, "__version__", "unknown"),
-        "engram_has_mxfp4": has_mxfp4,
-        "engram_snippet": snippet,
+        "relevant_engine_args": relevant,
+        "checkpoint_mtp_and_arch": mtp_keys,
+        "dsv4_flashmla_refs": dsv4_hits[:8],
     }
 
 
@@ -319,6 +335,39 @@ def run_phase2_rollout(kv_cache_dtype: str = "fp8", max_tokens: int = 384) -> di
     res = mod.run_vllm_rollout(
         kv_cache_dtype=kv_cache_dtype,
         max_tokens=max_tokens,
+    )
+    model_volume.commit()
+    return res
+
+
+@app.function(
+    image=vllm_b200_image,
+    gpu="B200:4",
+    cpu=32.0,
+    memory=393216,  # 384 GiB host RAM for 196B Engram CPU offload + loading headroom
+    timeout=1200,
+    volumes={MODEL_MOUNT: model_volume},
+)
+def run_phase2b_vllm_maxopt(
+    preferred_backend: str = "FLASHMLA_SPARSE_DSV41",
+    preferred_kv_dtype: str = "nvfp4_ds_mla",
+) -> dict:
+    """Run Phase 2B 4x B200 vLLM v0.31.0 max-optimized baseline (NVFP4 KV FlashMLA + concurrency sweep)."""
+    import importlib.util
+    import sys
+
+    if "/workspace" not in sys.path:
+        sys.path.insert(0, "/workspace")
+    spec = importlib.util.spec_from_file_location(
+        "bench_vllm_maxopt_4xb200",
+        "/workspace/benchmarks/bench_vllm_maxopt_4xb200.py",
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    res = mod.run_vllm_maxopt(
+        preferred_backend=preferred_backend,
+        preferred_kv_dtype=preferred_kv_dtype,
     )
     model_volume.commit()
     return res
@@ -369,6 +418,11 @@ def main(action: str = "probe", kv_cache_dtype: str = "fp8", steps: int = 80):
         out_path = out_dir / f"phase2_vllm_4xb200_{kv_cache_dtype}.json"
         out_path.write_text(json.dumps(res, indent=2), encoding="utf-8")
         print(f"Saved Phase 2 results to {out_path}")
+    elif action == "phase2_maxopt":
+        res = run_phase2b_vllm_maxopt.remote()
+        out_path = out_dir / "phase2b_vllm_maxopt_4xb200.json"
+        out_path.write_text(json.dumps(res, indent=2), encoding="utf-8")
+        print(f"Saved Phase 2B max-opt results to {out_path}")
     elif action == "phase3":
         res = run_phase3_rl_variants.remote(steps=steps)
         out_path = out_dir / "phase3_rl_variants.json"

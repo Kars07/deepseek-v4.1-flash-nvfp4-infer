@@ -36,11 +36,16 @@ End-to-end Blackwell SM100 (`sm_100a`) NVFP4 kernel optimization, shrunk NVFP4-$
 
 ![NVFP4 RL Train Time and Policy Sync Breakdown](results/figures/04_rl_train_and_sync_time.png)
 
-### 4. 4× NVIDIA B200 Production Rollout (`nvidia/DeepSeek-V4.1-Flash-NVFP4`)
+### 4. 4× NVIDIA B200 Production Rollouts & vLLM Max-Optimized Baseline (`nvidia/DeepSeek-V4.1-Flash-NVFP4`)
 - Served full 429 GB checkpoint (552B MoE + 196B CPU-offloaded Engram) via **vLLM v0.31.0 + FlashInfer** (`TP=4/EP=4`, MNNVL AllReduce, `140 SMs` TRT-LLM NVFP4 MoE + `8 SMs` overlap) with lossless MXFP4 E2M1x2 → FP8 E4M3FN Engram unpacking and `safetensors_load_strategy="prefetch"` (`437s → 39–67s`).
-- **Steady-state GRPO rollouts (32 completions/step):** **`2.52–2.93s/step`**, up to **`1,967 gen tok/s`** (`2,026 total tok/s`), **`0.884` mean reward**, **`87.9%` pass@1**, **`100.0%` pass@8** on every step, and **`75.63 GiB/GPU`** (`3.25M` KV tokens) headroom.
+- **Phase 2 (`FLASHINFER_MLA_SPARSE_DSV41` + `fp8` KV, batch=32 GRPO):** **`2.52–2.93s/step`**, up to **`1,967 gen tok/s`**, **`0.884` mean reward**, **`87.9%` pass@1**, **`100.0%` pass@8**, and **`75.63 GiB/GPU`** (`3.25M` KV tokens).
+- **Phase 2B — vLLM Max-Optimized Baseline (`FLASHMLA_SPARSE_DSV41` + `nvfp4_ds_mla` KV + `FULL_AND_PIECEWISE` + `async_scheduling` + `enable_prefix_caching`):**
+  - **Saturated sweep:** **`110.8 tok/s/req`** (`3,546.5` decode / `5,565.6` total tok/s, **`97.7%` SM util**) at warmed `batch=32`, scaling to **`13,899.5` decode tok/s (`21,813.0` total tok/s, `54.3 tok/s/req`, `93.6%` SM util, `775W` avg)** at `batch=256`.
+  - **1:1 GRPO rollouts:** **`0.9317` mean reward**, **`92.97%` pass@1**, **`100.0%` pass@8**, fastest step **`2.32s`** (zero accuracy loss from SM100 `nvfp4_ds_mla` KV cache).
 
 ![4x B200 DeepSeek-V4.1-Flash-NVFP4 Rollout & NVML Telemetry](results/figures/05_4xb200_deepseek_v41_rollout_telemetry.png)
+
+![4x B200 vLLM Max-Optimized Baseline Saturation & NVFP4-KV GRPO Comparison](results/figures/09_vllm_maxopt_saturation.png)
 
 ## Repository Layout
 
@@ -59,6 +64,7 @@ End-to-end Blackwell SM100 (`sm_100a`) NVFP4 kernel optimization, shrunk NVFP4-$
 │   ├── bench_nvfp4_q_mla.py
 │   ├── bench_evt_flashmla.py
 │   ├── bench_vllm_rollout_4xb200.py
+│   ├── bench_vllm_maxopt_4xb200.py
 │   └── bench_rl_variants_4xb200.py
 ├── plotting/
 │   └── generate_blog_figures.py  # Reproduces all 6 figures from results/*.json
@@ -67,8 +73,9 @@ End-to-end Blackwell SM100 (`sm_100a`) NVFP4 kernel optimization, shrunk NVFP4-$
     ├── phase1_b200_v2_optimized.json
     ├── phase1_evt_flashmla_b200.json
     ├── phase2_vllm_4xb200_fp8.json
+    ├── phase2b_vllm_maxopt_4xb200.json
     ├── phase3_rl_variants.json
-    └── figures/                  # Generated 220-DPI blog figures & draw.io-style diagrams (01–08)
+    └── figures/                  # Generated 220-DPI blog figures & draw.io-style diagrams (01–09)
 ```
 
 ## Reproducing Figures & Benchmarks
