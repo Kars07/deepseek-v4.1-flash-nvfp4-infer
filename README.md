@@ -23,10 +23,14 @@ End-to-end Blackwell SM100 (`sm_100a`) NVFP4 kernel optimization, shrunk NVFP4-$
 
 ![Shrinking Q to NVFP4 on DeepSeek-V4.1-Flash MLA](results/figures/02_nvfp4_q_mla_flashmla.png)
 
+![Shrunk NVFP4-Q x NVFP4-K FlashMLA Dataflow](results/figures/08_shrunk_q_flashmla_diagram.png)
+
 ### 3. Aligned Per-Token NVFP4 MoE RL (High-Precision vs Dequantized Backward)
 - **Zero train/infer mismatch:** Aligning both per-token activation scales (`rowwise=True`) and per-row weight scales (`rowwise_weight=True`) between rollout and training yields exact **`KL = 0.000000`** across mismatched microbatch sizes, keeping both NVFP4 variants (`0.695` / `0.685`) tracking BF16 (`0.701`) with zero grad spikes (`max 4.66 / 4.75` vs `4.62`).
 - **Mismatch ablation:** Mismatched weight scaling spikes KL to `0.0686`, causes a **+65% gradient-norm spike (`7.62`)**, and degrades reward to `0.646`.
 - **RL latency:** Single-pass SM100 PTX quantization yields **`2.45×` faster training** (`42.33 ms → 17.26 / 17.59 ms`) and **`27.6×` faster policy weight sync** across 48 experts (`21.06 ms → 0.76 ms`).
+
+![Per-Token NVFP4 High-Precision vs Dequantized Backward Recipes](results/figures/07_nvfp4_backward_recipes_diagram.png)
 
 ![NVFP4 RL Reward, Grad Norm, and KL Mismatch](results/figures/03_rl_reward_gradnorm_kl.png)
 
@@ -64,7 +68,7 @@ End-to-end Blackwell SM100 (`sm_100a`) NVFP4 kernel optimization, shrunk NVFP4-$
     ├── phase1_evt_flashmla_b200.json
     ├── phase2_vllm_4xb200_fp8.json
     ├── phase3_rl_variants.json
-    └── figures/                  # Generated 220-DPI blog figures
+    └── figures/                  # Generated 220-DPI blog figures & draw.io-style diagrams (01–08)
 ```
 
 ## Reproducing Figures & Benchmarks

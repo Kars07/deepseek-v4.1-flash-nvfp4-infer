@@ -479,105 +479,334 @@ def fig05_4xb200_rollout_telemetry(p2: dict) -> Path:
     return out
 
 
-def fig06_architecture_diagram() -> Path:
-    fig, ax = plt.subplots(figsize=(16.0, 8.8), dpi=220)
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 62)
-    ax.axis("off")
+# Draw.io-style clean technical diagram palette (matching LMSYS / systems blog aesthetic)
+DRAWIO = {
+    "gray":   {"fc": "#f5f5f5", "ec": "#666666", "tc": "#222222"},
+    "green":  {"fc": "#d5e8d4", "ec": "#82b366", "tc": "#1b3a1a"},
+    "yellow": {"fc": "#fff2cc", "ec": "#d6b656", "tc": "#2b2100"},
+    "orange": {"fc": "#ffe6cc", "ec": "#d79b00", "tc": "#2b1a00"},
+}
 
-    def box(x, y, w, h, title, body, fc="#f8f9fa", ec="#1d3557", title_color="#1d3557", lw=1.6):
-        rect = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.5,rounding_size=1.1",
-                                      facecolor=fc, edgecolor=ec, linewidth=lw, zorder=2)
-        ax.add_patch(rect)
-        ax.text(x + w / 2, y + h - 1.7, title, ha="center", va="top", fontsize=10.1,
-                fontweight="bold", color=title_color, zorder=3)
-        ax.text(x + w / 2, y + h - 4.3, body, ha="center", va="top", fontsize=8.5,
-                color="#212529", linespacing=1.36, zorder=3)
 
-    def arrow(x1, y1, x2, y2, label="", color="#343a40", style="-|>", lx=None, ly=None):
+def drawio_box(
+    ax,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    subtitle: str = "",
+    style: str = "gray",
+    title_fs: float = 11.5,
+    sub_fs: float = 8.6,
+) -> None:
+    st = DRAWIO[style]
+    rect = patches.FancyBboxPatch(
+        (x, y),
+        w,
+        h,
+        boxstyle="round,pad=0.0,rounding_size=1.2",
+        facecolor=st["fc"],
+        edgecolor=st["ec"],
+        linewidth=1.55,
+        zorder=3,
+    )
+    ax.add_patch(rect)
+    cx = x + w / 2.0
+    if subtitle:
+        lines = subtitle.count("\n") + 1
+        title_y = y + h * (0.68 if lines == 1 else 0.75)
+        sub_y = y + h * (0.31 if lines == 1 else 0.34)
+        ax.text(cx, title_y, title, ha="center", va="center", fontsize=title_fs,
+                fontweight="medium", color=st["tc"], zorder=4)
+        ax.text(cx, sub_y, subtitle, ha="center", va="center", fontsize=sub_fs,
+                color=st["tc"], linespacing=1.32, zorder=4)
+    else:
+        ax.text(cx, y + h / 2.0, title, ha="center", va="center", fontsize=title_fs,
+                fontweight="medium", color=st["tc"], zorder=4)
+
+
+def drawio_wire(
+    ax,
+    pts: List[tuple[float, float]],
+    dashed: bool = False,
+    arrow_end: bool = True,
+    arrow_start: bool = False,
+    lw: float = 1.45,
+    color: str = "#111111",
+    label: str = "",
+    lx: float = 0.0,
+    ly: float = 0.0,
+    ha: str = "center",
+    va: str = "bottom",
+    fs: float = 8.4,
+) -> None:
+    ls = (0, (4.2, 3.2)) if dashed else "-"
+    # Draw polyline segments cleanly up to the final arrow segment
+    if len(pts) > 2:
+        xs = [p[0] for p in pts[:-1]]
+        ys = [p[1] for p in pts[:-1]]
+        ax.plot(xs, ys, color=color, lw=lw, linestyle=ls, solid_capstyle="butt", zorder=2)
+    # Final segment with crisp arrowhead
+    p_prev, p_last = pts[-2], pts[-1]
+    if arrow_end:
         ax.annotate(
-            "", xy=(x2, y2), xytext=(x1, y1),
-            arrowprops=dict(arrowstyle=f"{style},head_width=0.36,head_length=0.6", color=color, lw=1.7),
+            "",
+            xy=p_last,
+            xytext=p_prev,
+            arrowprops=dict(
+                arrowstyle="-|>,head_width=0.34,head_length=0.58",
+                color=color,
+                lw=lw,
+                linestyle=ls,
+                shrinkA=0,
+                shrinkB=0,
+            ),
             zorder=4,
         )
-        if label:
-            mx = (x1 + x2) / 2 if lx is None else lx
-            my = (y1 + y2) / 2 if ly is None else ly
-            ax.text(
-                mx, my, label, ha="center", va="center", fontsize=8.0, fontweight="bold", color=color,
-                bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=color, lw=0.7, alpha=0.96),
-                zorder=5,
-            )
+    else:
+        ax.plot([p_prev[0], p_last[0]], [p_prev[1], p_last[1]], color=color, lw=lw, linestyle=ls, zorder=2)
 
-    # Header
-    ax.text(50, 60.2, "Blackwell SM100 NVFP4 Stack for DeepSeek-V4.1-Flash Rollout, Shrunk-Q FlashMLA & Aligned RL",
-            ha="center", va="center", fontsize=13.8, fontweight="bold", color="#1d3557")
+    if arrow_start:
+        p0, p1 = pts[0], pts[1]
+        # Draw short arrowhead at start pointing from p1 -> p0
+        ax.annotate(
+            "",
+            xy=p0,
+            xytext=p1,
+            arrowprops=dict(
+                arrowstyle="-|>,head_width=0.34,head_length=0.58",
+                color=color,
+                lw=lw,
+                linestyle=ls,
+                shrinkA=0,
+                shrinkB=0,
+            ),
+            zorder=4,
+        )
 
-    # Left column (x=1.5..31.5, w=30) ordered cleanly by RL data flow:
-    # 1) Top-Left: Host CPU RAM Engram Offload
-    box(1.5, 44.0, 30.0, 12.8,
-        "Host CPU RAM (384 GiB) — Engram Offload",
-        "• 196B Conditional N-Gram Memory (layers 1 & 14)\n"
-        "• Lossless E2M1x2 (MXFP4) → FP8 E4M3FN unpack\n"
-        "• Preserves exact block-32 UE8M0 scales\n"
-        "• Prefetch 9P loader: 437s → 39–67s (7× faster)",
-        fc="#fff8eb", ec="#f28e2b", title_color="#b85d00")
+    if label:
+        ax.text(lx, ly, label, ha=ha, va=va, fontsize=fs, color="#111111",
+                linespacing=1.18, zorder=5)
 
-    # 2) Middle-Left: 4x B200 Rollout Engine
-    box(1.5, 18.0, 30.0, 19.5,
-        "4× B200 vLLM v0.31.0 + FlashInfer Rollout",
-        "• Model: nvidia/DeepSeek-V4.1-Flash-NVFP4 (429 GB)\n"
-        "• 40 layers × 384 NVFP4 experts (5120 → 2304, top-6)\n"
-        "• TRT-LLM Fused MoE: 140 SMs MoE + 8 SMs overlap\n"
-        "• TP=4 / EP=4 with MNNVL FlashInfer AllReduce\n"
-        "• 75.1 GiB weights + 75.6 GiB KV (3.25M tok) / GPU\n"
-        "• Steady-state: 2.52–2.93s/step, 1,967 tok/s, 100% pass@8",
-        fc="#eef4fb", ec="#1d3557", title_color="#1d3557")
 
-    # 3) Bottom-Left: Verifiable RL Environment & GRPO Scorer
-    box(1.5, 1.8, 30.0, 9.8,
-        "Verifiable RL Environment & GRPO Scorer",
-        "• Group rollouts (G=8) + exact boxed-answer grader\n"
-        "• Mean Reward: 0.884 | Pass@1: 87.9% | Pass@8: 100%",
-        fc="#edf7ed", ec="#59a14f", title_color="#2d6a4f")
+def fig06_architecture_diagram() -> Path:
+    """End-to-end architecture overview in clean orthogonal draw.io dataflow style."""
+    fig, ax = plt.subplots(figsize=(14.8, 7.6), dpi=220)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 56)
+    ax.axis("off")
 
-    # Right column (x=40.5..98.5, w=58.0) — generous 9-unit horizontal channel x=31.5..40.5
-    # Top-Right: Fidel-nvfp4 Custom SM100 Kernels + Shrunk-Q FlashMLA
-    box(40.5, 34.5, 58.0, 22.3,
-        "Fidel-NVFP4 Custom Blackwell SM100 Kernels (Linear + Shrunk-Q FlashMLA)",
-        "1) Single-Pass Fused Quantizer (quantize_fast_bf16_row_kernel): 1 HBM read, warp row-amax,\n"
-        "   PTX cvt.rn.satfinite.e2m1x2.f32, direct CUTLASS blocked scales → 142 µs → 11.3 µs (12.6×)\n"
-        "2) CUTLASS SM100 EVT Epilogue (cutlass_nvfp4_evt.cu): fuses ga[m]·gb[n]·acc + scale·C_rope\n"
-        "   → StaticNVFP4Linear: 1.23×–1.60× faster than cuBLAS BF16 (up to 2,124 TFLOP/s)\n"
-        "3) Shrunk NVFP4-Q × NVFP4-K MLA + L2-Tiled FlashMLA (head_dim=512, rope=64):\n"
-        "   Fused RHT-128+PTX Q → CUTLASS EVT (1.68×) → L2 Online Softmax → P@c_KV → Exact iRHT\n"
-        "   → 1.38× faster e2e, 11×–21.6× less VRAM, 2.74× smaller KV (420 B/tok), lower KL than BF16-Q",
-        fc="#f3f0fa", ec="#6a4c93", title_color="#4a2c7a")
+    ax.text(
+        50, 53.8,
+        "End-to-End Blackwell SM100 NVFP4 Stack — DeepSeek-V4.1-Flash Rollout, Shrunk-Q FlashMLA & Aligned RL",
+        ha="center", va="center", fontsize=12.6, fontweight="bold", color="#1a1a1a",
+    )
 
-    # Bottom-Right: Aligned Per-Token / Per-Row RL Policy Training (generous 7.0-unit gap y=27.5..34.5)
-    box(40.5, 1.8, 58.0, 25.5,
-        "Aligned Per-Token NVFP4 RL Policy Update (Zero Train/Infer Mismatch)",
-        "Contract: Identical per-token activation scale (rowwise=True) AND per-row weight scale (rowwise_w=True)\n"
-        "          across Rollout & Training → Rollout-vs-Train KL = 0.000000 (vs 0.0686 & +65% grad spike)\n\n"
-        "  • Variant 1 — High-Precision Backward (BF16 dX, dW):   -89% fwd / -85% e2e mem vs default | 17.26 ms\n"
-        "  • Variant 2 — Dequantized Backward (Dequant→BF16):     -89% fwd / -79% e2e mem | cos=0.999997 vs qtrue\n"
-        "  • Policy Weight Sync (48 MoE experts): 21.07 ms → 0.76 ms (27.6× faster via SM100 PTX fast quantizer)\n"
-        "  • Reward & Stability: Both aligned variants track BF16 closely (0.695 / 0.685 vs 0.701), zero spikes",
-        fc="#edf7f6", ec="#2a9d8f", title_color="#1b6b62")
+    # 3x3 orthogonal grid:
+    # Cols: Left [3..24] (w=21), Mid [35..63] (w=28), Right [75..97] (w=22)
+    # Rows: Top [40..49.5] (h=9.5), Mid [22..31.5] (h=9.5), Bot [3.5..13] (h=9.5)
 
-    # Clean vertical arrows in Left Column (6.5-unit & 6.4-unit vertical gaps)
-    arrow(16.5, 43.3, 16.5, 38.2, "UVA Lookup", "#b85d00", style="<|-|>")
-    arrow(16.5, 17.3, 16.5, 12.3, "Trajectories + Logprobs", "#2d6a4f")
+    # Top Row
+    drawio_box(ax, 3, 40.0, 21, 9.5, "CPU Engram Offload",
+               "196B N-gram (layers 1, 14)\nMXFP4 → FP8 lossless", style="orange", title_fs=10.8, sub_fs=8.2)
+    drawio_box(ax, 35, 40.0, 28, 9.5, "4× B200 Rollout Engine",
+               "vLLM v0.31 + FlashInfer (TP4/EP4)\nTRT-LLM NVFP4 MoE · 1,967 tok/s", style="yellow", title_fs=11.0, sub_fs=8.2)
+    drawio_box(ax, 75, 40.0, 22, 9.5, "GRPO Verifier",
+               "32 rollouts/step (G=8)\nReward 0.884 · 100% pass@8", style="gray", title_fs=10.8, sub_fs=8.2)
 
-    # Clean horizontal arrows across the wide x=32..40 center channel (zero crossings!)
-    arrow(39.8, 36.2, 32.2, 36.2, "SM100\nKernels", "#6a4c93")
-    arrow(39.8, 22.8, 32.2, 22.8, "Weight Sync\n(0.76 ms)", "#b85d00")
-    arrow(32.2, 6.7, 39.8, 6.7, "GRPO\nAdvantages", "#2a9d8f")
+    # Middle Row
+    drawio_box(ax, 3, 22.0, 21, 9.5, "NVFP4 Weights",
+               "row-scaled, 1×16 block\nPTX e2m1x2 (0.76 ms sync)", style="green", title_fs=10.8, sub_fs=8.2)
+    drawio_box(ax, 35, 22.0, 28, 9.5, "Shrunk-Q FlashMLA",
+               "RHT-128 NVFP4 Q×K + BF16 RoPE\n420 B/tok · 1.38× · 21.6× less VRAM", style="green", title_fs=10.8, sub_fs=8.2)
+    drawio_box(ax, 75, 22.0, 22, 9.5, "Aligned NVFP4 Fprop",
+               "SM100 CUTLASS EVT (FP32 acc)\nrow-scaled act + weight", style="yellow", title_fs=10.8, sub_fs=8.2)
 
-    # Clean vertical arrow in Right Column (7.2-unit vertical gap y=27.3..34.5)
-    arrow(69.5, 33.8, 69.5, 28.0, "SM100 PTX + EVT", "#4a2c7a")
+    # Bottom Row
+    drawio_box(ax, 3, 3.5, 21, 9.5, "Optimizer States",
+               "FP32 master weight\nBF16 copy (AdamW)", style="orange", title_fs=10.8, sub_fs=8.2)
+    drawio_box(ax, 35, 3.5, 28, 9.5, "Backward (HP / Dequant)",
+               "BF16 tensor core, FP32 acc\n-85% / -79% peak e2e mem", style="yellow", title_fs=10.8, sub_fs=8.2)
+    drawio_box(ax, 75, 3.5, 22, 9.5, "BF16 Gradients",
+               "zero grad spikes\nrollout-vs-train KL = 0.0000", style="gray", title_fs=10.8, sub_fs=8.2)
+
+    # Orthogonal wires (zero crossings!)
+    # 1. CPU Engram <-> 4x B200 Rollout
+    drawio_wire(ax, [(24, 44.8), (35, 44.8)], dashed=True, arrow_end=True, arrow_start=True,
+                label="UVA lookup", lx=29.5, ly=45.6)
+
+    # 2. 4x B200 Rollout <-> Shrunk-Q FlashMLA
+    drawio_wire(ax, [(49, 40.0), (49, 31.5)], dashed=False, arrow_end=True, arrow_start=True,
+                label="KV (420 B/tok)", lx=50.0, ly=35.8, ha="left", va="center")
+
+    # 3. 4x B200 Rollout -> GRPO Verifier
+    drawio_wire(ax, [(63, 44.8), (75, 44.8)], dashed=False, arrow_end=True,
+                label="trajectories", lx=69.0, ly=45.6)
+
+    # 4. GRPO Verifier -> Aligned NVFP4 Fprop
+    drawio_wire(ax, [(86, 40.0), (86, 31.5)], dashed=False, arrow_end=True,
+                label="logprobs +\nadvantages", lx=87.0, ly=35.8, ha="left", va="center")
+
+    # 5. Aligned NVFP4 Fprop -> BF16 Gradients
+    drawio_wire(ax, [(86, 22.0), (86, 13.0)], dashed=False, arrow_end=True,
+                label="GRPO loss", lx=87.0, ly=17.5, ha="left", va="center")
+
+    # 6. BF16 Gradients -> Backward (HP / Dequant)
+    drawio_wire(ax, [(75, 8.2), (63, 8.2)], dashed=False, arrow_end=True,
+                label="keep BF16", lx=69.0, ly=9.0)
+
+    # 7. Backward -> Optimizer States (Wgrad)
+    drawio_wire(ax, [(35, 6.2), (24, 6.2)], dashed=False, arrow_end=True,
+                label="Wgrad", lx=29.5, ly=4.2, va="top")
+
+    # 8. Optimizer States -> Backward (keep BF16 / dequant weight)
+    drawio_wire(ax, [(24, 10.6), (35, 10.6)], dashed=True, arrow_end=True,
+                label="BF16 / dequant", lx=29.5, ly=11.3)
+
+    # 9. Optimizer States -> NVFP4 Weights (quantize)
+    drawio_wire(ax, [(13.5, 13.0), (13.5, 22.0)], dashed=False, arrow_end=True,
+                label="PTX quantize\n(0.76 ms)", lx=14.4, ly=17.5, ha="left", va="center")
+
+    # 10. NVFP4 Weights -> 4x B200 Rollout (weight sync, dashed elbow)
+    drawio_wire(ax, [(24, 28.8), (29.5, 28.8), (29.5, 42.2), (35, 42.2)], dashed=True, arrow_end=True,
+                label="to rollout", lx=29.0, ly=35.5, ha="right", va="center")
+
+    # 11. NVFP4 Weights -> Aligned NVFP4 Fprop (shared per-row weight contract, horizontal corridor y=17.5)
+    drawio_wire(ax, [(24, 24.5), (29.5, 24.5), (29.5, 17.5), (69.5, 17.5), (69.5, 26.8), (75, 26.8)],
+                dashed=True, arrow_end=True,
+                label="shared NVFP4 weights (identical per-row scale → KL = 0)", lx=49.5, ly=18.2)
 
     out = FIG_DIR / "06_architecture_pipeline_diagram.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def fig07_backward_recipes_diagram() -> Path:
+    """Side-by-side draw.io diagrams for High-Precision vs Dequantized NVFP4 RL recipes."""
+    fig, axes = plt.subplots(1, 2, figsize=(17.2, 6.5), dpi=220)
+
+    def draw_recipe(ax, mode: str) -> None:
+        ax.set_xlim(0, 100)
+        ax.set_ylim(0, 56)
+        ax.axis("off")
+
+        is_hp = mode == "hp"
+        title = (
+            "A. Per-Token NVFP4 + High-Precision Backward (-84.7% e2e mem)"
+            if is_hp
+            else "B. Per-Token NVFP4 + Dequantized Backward (-78.6% e2e mem, cos=0.999997)"
+        )
+        ax.text(50, 54.0, title, ha="center", va="center", fontsize=10.6, fontweight="bold", color="#1a1a1a")
+
+        # Nodes matching reference topology
+        drawio_box(ax, 2.5, 28.5, 17, 7.2, "BF16 activation", "", style="gray", title_fs=9.5)
+        drawio_box(ax, 2.5, 14.5, 17, 7.2, "BF16 weight", "", style="gray", title_fs=9.5)
+
+        drawio_box(ax, 26.5, 34.5, 20.5, 8.2, "NVFP4 activation", "row-scaled, 1×16 block", style="green", title_fs=9.5, sub_fs=7.6)
+        drawio_box(ax, 26.5, 21.8, 20.5, 8.5, "Fprop", "SM100 EVT, FP32 acc\nrow-scaled epilogue", style="yellow", title_fs=9.5, sub_fs=7.5)
+        drawio_box(ax, 26.5, 8.5, 20.5, 8.2, "NVFP4 weight", "row-scaled, 1×16 block", style="green", title_fs=9.5, sub_fs=7.6)
+
+        drawio_box(ax, 53.5, 42.5, 21, 8.2, "Wgrad", "BF16 tensor core, FP32 acc", style="yellow", title_fs=9.5, sub_fs=7.6)
+        drawio_box(ax, 53.5, 21.8, 21, 8.5, "Optimizer states", "FP32 master weight", style="orange", title_fs=9.5, sub_fs=7.8)
+        drawio_box(ax, 53.5, 2.2, 21, 8.2, "Dgrad", "BF16 tensor core, FP32 acc", style="yellow", title_fs=9.5, sub_fs=7.6)
+
+        drawio_box(ax, 79.5, 13.0, 18, 7.2, "BF16 gradient", "", style="gray", title_fs=9.5)
+
+        # Common forward wires
+        drawio_wire(ax, [(11.0, 35.7), (11.0, 38.6), (26.5, 38.6)], label="quantize", lx=18.8, ly=39.3, fs=7.8)
+        drawio_wire(ax, [(36.75, 34.5), (36.75, 30.3)])
+        drawio_wire(ax, [(26.5, 25.5), (11.0, 25.5), (11.0, 28.5)], dashed=True,
+                    label="to next layer", lx=18.8, ly=26.1, fs=7.5)
+        drawio_wire(ax, [(11.0, 14.5), (11.0, 12.6), (26.5, 12.6)], label="quantize", lx=18.8, ly=10.3, va="top", fs=7.8)
+        drawio_wire(ax, [(36.75, 16.7), (36.75, 21.8)])
+        drawio_wire(ax, [(47.0, 12.6), (59.5, 12.6)], dashed=True,
+                    label="to rollout", lx=53.2, ly=13.3, fs=7.6)
+
+        # Wgrad -> Optimizer states -> BF16 weight
+        drawio_wire(ax, [(64.0, 42.5), (64.0, 30.3)])
+        drawio_wire(ax, [(64.0, 21.8), (64.0, 18.2), (19.5, 18.2)], dashed=True)
+
+        # BF16 gradient -> Wgrad & Dgrad
+        drawio_wire(ax, [(88.5, 20.2), (88.5, 46.6), (74.5, 46.6)], label="keep BF16", lx=81.5, ly=47.3, fs=7.8)
+        drawio_wire(ax, [(88.5, 13.0), (88.5, 6.3), (74.5, 6.3)], label="keep BF16", lx=81.5, ly=7.0, fs=7.8)
+        drawio_wire(ax, [(64.0, 10.4), (64.0, 16.6), (79.5, 16.6)], dashed=True,
+                    label="to prev layer", lx=71.8, ly=17.2, fs=7.5)
+
+        if is_hp:
+            drawio_wire(ax, [(11.0, 38.6), (11.0, 46.6), (53.5, 46.6)], label="keep BF16", lx=24.0, ly=47.3, fs=7.8)
+            drawio_wire(ax, [(11.0, 12.6), (11.0, 6.3), (53.5, 6.3)], label="keep BF16", lx=24.0, ly=7.0, fs=7.8)
+        else:
+            drawio_wire(ax, [(36.75, 42.7), (36.75, 46.6), (53.5, 46.6)], label="dequantize", lx=45.2, ly=47.3, fs=7.8)
+            drawio_wire(ax, [(36.75, 8.5), (36.75, 6.3), (53.5, 6.3)], label="dequantize", lx=45.2, ly=7.0, fs=7.8)
+
+    draw_recipe(axes[0], "hp")
+    draw_recipe(axes[1], "deq")
+    fig.tight_layout(w_pad=1.5)
+    out = FIG_DIR / "07_nvfp4_backward_recipes_diagram.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def fig08_shrunk_q_flashmla_diagram() -> Path:
+    """Clean orthogonal draw.io diagram for Shrunk NVFP4-Q x NVFP4-K L2-Tiled FlashMLA (zero crossings)."""
+    fig, ax = plt.subplots(figsize=(14.8, 5.6), dpi=220)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 42)
+    ax.axis("off")
+
+    ax.text(
+        50, 39.8,
+        "Shrunk NVFP4-Q × NVFP4-K FlashMLA Dataflow (DeepSeek-V4.1-Flash: head_dim=512, qk_rope=64)",
+        ha="center", va="center", fontsize=12.2, fontweight="bold", color="#1a1a1a",
+    )
+
+    # Col 1: BF16 inputs (ordered top->bottom for zero wire crossings: RoPE, Q_nope, c_KV)
+    drawio_box(ax, 2, 27.0, 15, 7.2, "BF16 Q/K_rope", "dim = 64 (guard)", style="gray", title_fs=9.8, sub_fs=7.8)
+    drawio_box(ax, 2, 15.0, 15, 7.2, "BF16 Q_nope", "dim = 512", style="gray", title_fs=9.8, sub_fs=7.8)
+    drawio_box(ax, 2, 3.0, 15, 7.2, "BF16 c_KV", "latent dim = 512", style="gray", title_fs=9.8, sub_fs=7.8)
+
+    # Col 2: BF16 RoPE GEMM + NVFP4 rotated Q & K
+    drawio_box(ax, 26, 27.0, 18, 7.2, "RoPE GEMM", "BF16 C_rope (FP32)", style="yellow", title_fs=9.8, sub_fs=7.8)
+    drawio_box(ax, 26, 15.0, 18, 7.2, "NVFP4 Q_rot", "RHT-128, 1×16 row", style="green", title_fs=9.8, sub_fs=7.8)
+    drawio_box(ax, 26, 3.0, 18, 7.2, "NVFP4 K_rot", "KV cache (420 B/tok)", style="green", title_fs=9.8, sub_fs=7.8)
+
+    # Col 3: CUTLASS SM100 EVT + Online Softmax
+    drawio_box(ax, 53, 20.5, 20, 9.2, "CUTLASS SM100 EVT",
+               "ga[m]·gb[n]·acc + s·C_rope\n1.68× BF16 (707 TFLOP/s)", style="yellow", title_fs=9.8, sub_fs=7.6)
+    drawio_box(ax, 53, 3.0, 20, 8.8, "L2 Online Softmax",
+               "tiled P @ c_KV (no S matrix)\n5.4×–21.6× less VRAM", style="yellow", title_fs=9.8, sub_fs=7.6)
+
+    # Col 4: Inverse RHT & Output
+    drawio_box(ax, 81, 20.5, 17.5, 8.8, "Exact iRHT", "H · D orthogonal\n(preserves inner prod)", style="orange", title_fs=9.8, sub_fs=7.6)
+    drawio_box(ax, 81, 3.0, 17.5, 8.8, "BF16 Output O", "1.38× end-to-end\nKL 0.0091 (< BF16-Q!)", style="gray", title_fs=9.8, sub_fs=7.6)
+
+    # Orthogonal wires (zero crossings!)
+    drawio_wire(ax, [(17, 30.6), (26, 30.6)], label="keep BF16", lx=21.5, ly=31.3, fs=7.8)
+    drawio_wire(ax, [(17, 18.6), (26, 18.6)], label="RHT+PTX", lx=21.5, ly=19.3, fs=7.8)
+    drawio_wire(ax, [(17, 6.6), (26, 6.6)], label="RHT+PTX", lx=21.5, ly=7.3, fs=7.8)
+
+    # RoPE GEMM -> EVT (fused epilogue add)
+    drawio_wire(ax, [(44, 30.6), (48.5, 30.6), (48.5, 27.6), (53, 27.6)], dashed=True,
+                label="fuse C_rope", lx=48.5, ly=31.3, fs=7.7)
+    # Q_rot -> EVT
+    drawio_wire(ax, [(44, 18.6), (47.5, 18.6), (47.5, 24.8), (53, 24.8)])
+    # K_rot -> EVT (upper branch) and L2 Online Softmax (straight lower branch)
+    drawio_wire(ax, [(44, 7.6), (49.5, 7.6), (49.5, 22.0), (53, 22.0)],
+                label="K_rot", lx=50.2, ly=15.0, ha="left", va="center", fs=7.6)
+    drawio_wire(ax, [(44, 5.4), (53, 5.4)], dashed=True,
+                label="V tile", lx=48.5, ly=4.5, va="top", fs=7.6)
+
+    # EVT -> L2 Online Softmax
+    drawio_wire(ax, [(63, 20.5), (63, 11.8)], label="tile logits", lx=64.0, ly=16.2, ha="left", va="center", fs=7.8)
+
+    # L2 Online Softmax -> Exact iRHT -> BF16 Output O
+    drawio_wire(ax, [(73, 7.4), (77, 7.4), (77, 24.9), (81, 24.9)], label="O_rot", lx=76.2, ly=16.2, ha="right", va="center", fs=7.8)
+    drawio_wire(ax, [(89.75, 20.5), (89.75, 11.8)], label="invert", lx=90.7, ly=16.2, ha="left", va="center", fs=7.8)
+
+    out = FIG_DIR / "08_shrunk_q_flashmla_diagram.png"
     fig.savefig(out, bbox_inches="tight")
     plt.close(fig)
     return out
@@ -599,6 +828,8 @@ def main() -> None:
         fig04_rl_train_and_sync_time(p3),
         fig05_4xb200_rollout_telemetry(p2),
         fig06_architecture_diagram(),
+        fig07_backward_recipes_diagram(),
+        fig08_shrunk_q_flashmla_diagram(),
     ]
     for p in outputs:
         print(f"Generated: {p}", flush=True)
